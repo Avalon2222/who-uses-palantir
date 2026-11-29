@@ -351,3 +351,13 @@ def test_muat_pendapatan_baris_dobel_pakai_terakhir(tmp_path):
     pangsa = analisis.pangsa_pendapatan(pend, "wilayah")
     assert pangsa.loc[0, "Amerika Serikat"] == 1870
     assert pangsa.loc[0, "Total"] == 2870
+
+
+def test_muat_pendapatan_jenis_huruf_besar_disamakan(tmp_path):
+    csv = tmp_path / "pendapatan.csv"
+    csv.write_text("tahun,jenis,kategori,nilai_juta_usd,sumber_10k,sumber_url\n"
+                   "2023,Segmen,Government,1222.0,10-K 2023,https://x\n"
+                   "2023,WILAYAH ,United States,1361.0,10-K 2023,https://x\n")
+    df = muat_data.muat_pendapatan(csv)
+    assert df["jenis"].tolist() == ["segmen", "wilayah"]
+    assert not analisis.pangsa_pendapatan(df, "wilayah").empty
