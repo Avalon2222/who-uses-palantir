@@ -33,6 +33,18 @@ SEKTOR = [
 STATUS = ["Aktif", "Rintisan", "Ditinjau ulang", "Ditolak/diblokir", "Berakhir", "Status tidak jelas"]
 KEPASTIAN = ["Resmi", "Laporan media"]
 MATA_UANG = ["USD", "GBP", "EUR", "AUD", "CAD"]
+# Simbol dan ejaan lain yang sering dipakai saat menyunting CSV, dipetakan ke kode ISO 4217.
+ALIAS_MATA_UANG = {"$": "USD", "US$": "USD", "USD$": "USD", "DOLLAR": "USD", "DOLAR": "USD",
+                   "£": "GBP", "POUND": "GBP", "€": "EUR", "EURO": "EUR", "A$": "AUD", "AU$": "AUD",
+                   "C$": "CAD", "CA$": "CAD"}
+
+
+def kode_mata_uang(teks) -> str:
+    """" usd ", "US$", atau "€" -> kode ISO ("USD", "EUR"); kosong atau bukan teks -> ""."""
+    if not isinstance(teks, str):
+        return ""
+    kode = teks.strip().upper()
+    return ALIAS_MATA_UANG.get(kode, kode)
 TAHUN_MIN = 2003  # Palantir berdiri
 
 
@@ -172,7 +184,7 @@ def validasi(pengguna: pd.DataFrame, kontroversi: pd.DataFrame) -> list[str]:
         elif not (-90 <= r["lat"] <= 90 and -180 <= r["lon"] <= 180):
             masalah.append(f"{tag}: koordinat di luar jangkauan")
         # Normalisasi sama dengan analisis.nilai_usd_juta: " usd" tetap dianggap USD.
-        mata_uang = r["mata_uang"].strip().upper() if isinstance(r["mata_uang"], str) else ""
+        mata_uang = kode_mata_uang(r["mata_uang"])
         if pd.notna(r["nilai_asli_juta"]) and mata_uang not in MATA_UANG:
             masalah.append(f"{tag}: nilai ada tetapi mata uang kosong/tidak dikenal")
         # Nilai kontrak negatif hampir pasti salah ketik, dan diam-diam mengurangi total di kartu KPI.
