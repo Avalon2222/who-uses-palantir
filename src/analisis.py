@@ -106,6 +106,8 @@ def peta_per_tahun(df: pd.DataFrame, dari: int, sampai: int) -> pd.DataFrame:
     # Satu baris per negara per tahun. Organisasi internasional menumpang iso3 negara markasnya
     # (Uni Eropa -> NLD), jadi grup per (iso3, negara) membuat NLD muncul dua kali di peta.
     biasa = df[df["sektor"] != "Organisasi internasional"].groupby("iso3")["negara"].first()
+    # Rentang terbalik (2025, 2020) dibaca 2020-2025, sama seperti saring(); dulu peta animasinya kosong.
+    dari, sampai = int(min(dari, sampai)), int(max(dari, sampai))
     for th in range(dari, sampai + 1):
         a = aktif_pada(df, th)
         nama = a.groupby("iso3")["negara"].first()
