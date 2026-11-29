@@ -6,7 +6,7 @@ import numbers
 
 import pandas as pd
 
-from src.muat_data import pecah_kontroversi
+from src.muat_data import kode_mata_uang, pecah_kontroversi
 
 # Kurs perkiraan rata-rata 2024-2026, hanya untuk membandingkan skala kontrak.
 # Nilai aslinya tetap ditampilkan di tabel.
@@ -27,9 +27,11 @@ STATUS_MUNDUR = {"Ditinjau ulang", "Ditolak/diblokir"}
 
 def nilai_usd_juta(nilai: float | None, mata_uang: str) -> float | None:
     """Konversi nilai kontrak (juta) ke juta USD dengan kurs perkiraan."""
-    if nilai is None or pd.isna(nilai) or not isinstance(mata_uang, str) or not mata_uang.strip():
+    # Simbol ("€", "US$") dari suntingan manual dulu ditolak sebagai "mata uang tidak dikenal",
+    # padahal kursnya ada; pakai penormal yang sama dengan validasi data.
+    mata_uang = kode_mata_uang(mata_uang)
+    if nilai is None or pd.isna(nilai) or not mata_uang:
         return None
-    mata_uang = mata_uang.strip().upper()
     if mata_uang not in KURS_KE_USD:
         raise ValueError(f"mata uang tidak dikenal: {mata_uang}")
     return round(float(nilai) * KURS_KE_USD[mata_uang], 1)

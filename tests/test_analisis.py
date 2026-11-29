@@ -325,3 +325,10 @@ def test_cagr_tolak_tahun_kosong():
     # NaN lolos dari "tahun <= 0" dan dulu diam-diam menghasilkan NaN.
     with pytest.raises(ValueError, match="kosong"):
         analisis.cagr(100, 200, float("nan"))
+
+
+@pytest.mark.parametrize("simbol, harapan", [("€", 11.0), ("£", 13.0), ("US$", 10.0), ("$", 10.0), (" a$ ", 6.6)])
+def test_nilai_usd_juta_terima_simbol_mata_uang(simbol, harapan):
+    assert analisis.nilai_usd_juta(10, simbol) == harapan
+    with pytest.raises(ValueError):
+        analisis.nilai_usd_juta(10, "Rp")
