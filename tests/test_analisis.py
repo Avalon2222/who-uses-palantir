@@ -332,3 +332,15 @@ def test_nilai_usd_juta_terima_simbol_mata_uang(simbol, harapan):
     assert analisis.nilai_usd_juta(10, simbol) == harapan
     with pytest.raises(ValueError):
         analisis.nilai_usd_juta(10, "Rp")
+
+
+def test_peta_per_tahun_rentang_terbalik_ditukar():
+    df = analisis.lengkapi(pd.DataFrame({
+        "id": ["p1"], "negara": ["Inggris"], "iso3": ["GBR"], "sektor": ["Kesehatan"], "status": ["Aktif"],
+        "tahun_mulai": [2020], "tahun_akhir": pd.array([None], dtype="Int64"), "nilai_asli_juta": [1.0],
+        "mata_uang": ["GBP"], "kontroversi": [""],
+    }))
+    maju = analisis.peta_per_tahun(df, 2019, 2022)
+    mundur = analisis.peta_per_tahun(df, 2022, 2019)
+    assert maju["tahun"].tolist() == [2020, 2021, 2022]
+    assert mundur.equals(maju)
