@@ -344,3 +344,18 @@ def test_peta_per_tahun_rentang_terbalik_ditukar():
     mundur = analisis.peta_per_tahun(df, 2022, 2019)
     assert maju["tahun"].tolist() == [2020, 2021, 2022]
     assert mundur.equals(maju)
+
+
+def test_lembaga_serupa_sektor_dan_produk():
+    df = pd.DataFrame({
+        "id": ["a", "b", "c", "d"],
+        "lembaga": ["Army", "Navy", "NHS", "Polisi"],
+        "negara": ["AS", "AS", "Inggris", "Jerman"],
+        "sektor": ["Militer", "Militer", "Kesehatan", "Kepolisian"],
+        "produk": ["Gotham, AIP", "Foundry", "Foundry, AIP", "Gotham"],
+        "tahun_mulai": [2010, 2015, 2020, 2017],
+    })
+    hasil = analisis.lembaga_serupa(df, df.iloc[0])
+    assert hasil["id"].tolist() == ["b", "d", "c"]        # Navy sektor sama (2); Polisi & NHS satu produk sama, Polisi lebih dulu
+    assert hasil["skor"].tolist() == [2, 1, 1]
+    assert analisis.lembaga_serupa(df, df.iloc[1], n=1)["id"].tolist() == ["a"]

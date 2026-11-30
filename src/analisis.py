@@ -166,6 +166,23 @@ def kontroversi_untuk(pengguna_row: pd.Series, kon: pd.DataFrame) -> pd.DataFram
     return kon[kon["id"].isin(ids)]
 
 
+def _produk(teks) -> set[str]:
+    return {p.strip().lower() for p in str(teks or "").split(",") if p.strip()}
+
+
+def lembaga_serupa(df: pd.DataFrame, baris: pd.Series, n: int = 3) -> pd.DataFrame:
+    """Lembaga lain yang paling mirip dengan `baris`: sektor sama (+2) dan tiap produk yang sama (+1).
+
+    Lembaga itu sendiri tidak ikut; skor nol dibuang. Seri skor diurutkan dari yang mulai lebih dulu.
+    """
+    produk = _produk(baris.get("produk"))
+    lain = df[df["id"] != baris["id"]].copy()
+    lain["skor"] = ((lain["sektor"] == baris["sektor"]).astype(int) * 2
+                    + lain["produk"].map(lambda p: len(produk & _produk(p))))
+    lain = lain[lain["skor"] > 0]
+    return lain.sort_values(["skor", "tahun_mulai"], ascending=[False, True], kind="mergesort").head(n).reset_index(drop=True)
+
+
 def pangsa_pendapatan(pend: pd.DataFrame, jenis: str) -> pd.DataFrame:
     """Pivot tahun x kategori (juta USD) plus kolom persen.
 

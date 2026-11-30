@@ -306,6 +306,10 @@ with tab_siapa:
                     nilai_asli = f"{baris['mata_uang']} {baris['nilai_asli_juta']:,.1f} juta. "
                 st.caption(f"💵 {nilai_asli}{baris['catatan_nilai']}")
             st.caption(f"Kepastian: **{baris['kepastian']}** · Sumber: [{baris['sumber_nama']}]({baris['sumber_url']})")
+            serupa = analisis.lembaga_serupa(df, baris)
+            if not serupa.empty:
+                st.caption("🔗 Mirip dengan: " + " · ".join(
+                    f"**{r['lembaga']}** ({r['negara']}, sejak {int(r['tahun_mulai'])})" for _, r in serupa.iterrows()))
             terkait = analisis.kontroversi_untuk(baris, kon_semua)
             for _, k in terkait.iterrows():
                 st.warning(f"**⚠️ {k['judul']}** ({k['tahun']}, {k['jenis']}). {k['ringkasan']} "
