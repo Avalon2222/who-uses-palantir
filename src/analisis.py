@@ -183,6 +183,17 @@ def lembaga_serupa(df: pd.DataFrame, baris: pd.Series, n: int = 3) -> pd.DataFra
     return lain.sort_values(["skor", "tahun_mulai"], ascending=[False, True], kind="mergesort").head(n).reset_index(drop=True)
 
 
+def durasi_hubungan(df: pd.DataFrame, tahun_kini: int, n: int | None = 10) -> pd.DataFrame:
+    """Berapa tahun tiap lembaga memakai Palantir: sampai tahun_akhir, atau sampai `tahun_kini` kalau masih berjalan.
+
+    Diurutkan dari yang paling lama; seri diurutkan dari yang mulai lebih dulu.
+    """
+    akhir = df["tahun_akhir"].astype("float").fillna(tahun_kini).clip(upper=tahun_kini)
+    hasil = df.assign(lama_tahun=(akhir - df["tahun_mulai"]).clip(lower=0).astype(int))
+    hasil = hasil.sort_values(["lama_tahun", "tahun_mulai"], ascending=[False, True], kind="mergesort")
+    return (hasil if n is None else hasil.head(n)).reset_index(drop=True)
+
+
 def pangsa_pendapatan(pend: pd.DataFrame, jenis: str) -> pd.DataFrame:
     """Pivot tahun x kategori (juta USD) plus kolom persen.
 

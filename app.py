@@ -342,6 +342,17 @@ with tab_waktu:
         fig_a.update_layout(title="Lembaga aktif per tahun", hovermode="x unified", barmode="overlay")
         st.plotly_chart(rapikan(fig_a, 460), width="stretch", config=KONFIG_PLOTLY)
 
+    st.subheader("⏳ Pelanggan paling setia")
+    setia = analisis.durasi_hubungan(df, max(pd.Timestamp.today().year, int(df["tahun_mulai"].max())))
+    fig_d = px.bar(setia.iloc[::-1], x="lama_tahun", y="lembaga", orientation="h", color="sektor",
+                   color_discrete_map=WARNA_SEKTOR, custom_data=["negara", "tahun_mulai", "status"],
+                   title="10 lembaga dengan hubungan terlama (tahun)")
+    fig_d.update_traces(hovertemplate="<b>%{y}</b> · %{customdata[0]}<br>Sejak %{customdata[1]} · "
+                                      "%{customdata[2]}<br>%{x} tahun<extra></extra>")
+    fig_d.update_layout(xaxis_title="Lama hubungan (tahun)", yaxis_title=None, yaxis_categoryorder="array",
+                        yaxis_categoryarray=setia["lembaga"].iloc[::-1].tolist())
+    st.plotly_chart(rapikan(fig_d, 420), width="stretch", config=KONFIG_PLOTLY)
+
     # Peta animasi: negara yang punya lembaga aktif di setiap tahun
     st.subheader("▶️ Penyebaran dari tahun ke tahun")
     animasi = analisis.peta_per_tahun(df[df["sektor"] != "Organisasi internasional"],

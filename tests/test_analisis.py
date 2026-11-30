@@ -359,3 +359,11 @@ def test_lembaga_serupa_sektor_dan_produk():
     assert hasil["id"].tolist() == ["b", "d", "c"]        # Navy sektor sama (2); Polisi & NHS satu produk sama, Polisi lebih dulu
     assert hasil["skor"].tolist() == [2, 1, 1]
     assert analisis.lembaga_serupa(df, df.iloc[1], n=1)["id"].tolist() == ["a"]
+
+
+def test_durasi_hubungan_pakai_tahun_kini_untuk_yang_berjalan():
+    hasil = analisis.durasi_hubungan(contoh(), 2026, n=3)
+    assert hasil["lembaga"].tolist() == ["Army", "ICE", "Polisi Hessen"]
+    assert hasil["lama_tahun"].tolist() == [16, 12, 9]
+    semua = analisis.durasi_hubungan(contoh(), 2026, n=None).set_index("lembaga")
+    assert semua.loc["NHS", "lama_tahun"] == 3      # berakhir 2023
