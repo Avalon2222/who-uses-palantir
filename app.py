@@ -205,7 +205,7 @@ with tab_peta:
             hovertemplate=("<b>%{customdata[0]}</b><br>%{customdata[1]} · sejak %{customdata[3]}<br>"
                            "Status: %{customdata[2]}<br>Produk: %{customdata[5]}<br>Nilai: %{customdata[4]}<extra></extra>"),
         ))
-    st.plotly_chart(gaya_peta(fig, 580), use_container_width=True, config=KONFIG_PLOTLY)
+    st.plotly_chart(gaya_peta(fig, 580), width="stretch", config=KONFIG_PLOTLY)
     st.caption("Lingkaran = diumumkan resmi, belah ketupat = laporan media. Organisasi internasional "
                "digambar di markasnya (NATO di Mons, Europol di Den Haag, WFP di Roma) tetapi tidak ikut mewarnai negaranya.")
     st.info(DISCLAIMER)
@@ -216,7 +216,7 @@ with tab_peta:
         tampil = per_negara.rename(columns={
             "negara": "Negara", "jumlah": "Lembaga", "sektor": "Sektor",
             "nilai_usd_juta": "Nilai (juta USD)", "kontroversi": "Kontroversi", "mundur": "Mundur"})
-        st.dataframe(tampil.drop(columns="iso3"), hide_index=True, use_container_width=True,
+        st.dataframe(tampil.drop(columns="iso3"), hide_index=True, width="stretch",
                      column_config=KONFIG_TABEL, height=360)
     with kanan:
         st.subheader("🇮🇩 Bagaimana dengan Indonesia?")
@@ -233,7 +233,7 @@ with tab_peta:
         fig_k.update_traces(marker_cornerradius=4, textposition="outside",
                             hovertemplate="%{y}: %{x} lembaga<extra></extra>")
         fig_k.update_layout(yaxis_title=None, xaxis_title=None)
-        st.plotly_chart(rapikan(fig_k, 300), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_k, 300), width="stretch", config=KONFIG_PLOTLY)
 
     if mode_belajar:
         with st.expander("🎓 Membuat peta dua lapis dengan Plotly"):
@@ -266,7 +266,7 @@ with tab_siapa:
                              title="Sektor → negara (klik untuk masuk ke lembaga)")
         fig_sb.update_traces(marker_line_color="#0b0f17", marker_line_width=2, insidetextorientation="radial",
                              hovertemplate="<b>%{label}</b><br>%{value} lembaga<extra></extra>")
-        st.plotly_chart(rapikan(fig_sb, 560), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_sb, 560), width="stretch", config=KONFIG_PLOTLY)
     with kanan:
         hitung = df.groupby(["sektor", "status"]).size().reset_index(name="jumlah")
         urut_sektor = df["sektor"].value_counts().index.tolist()[::-1]
@@ -276,7 +276,7 @@ with tab_siapa:
         fig_st.update_traces(marker_line_color="#0b0f17", marker_line_width=2,
                              hovertemplate="%{y} · %{fullData.name}: %{x}<extra></extra>")
         fig_st.update_layout(yaxis_title=None, xaxis_title="Jumlah lembaga")
-        st.plotly_chart(rapikan(fig_st, 560), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_st, 560), width="stretch", config=KONFIG_PLOTLY)
 
     st.subheader("🔎 Telusuri satu lembaga")
     c1, c2 = st.columns([1, 2])
@@ -327,7 +327,7 @@ with tab_waktu:
                          title="Kapan setiap lembaga mulai memakai Palantir")
         fig_t.update_traces(marker=dict(size=11, line=dict(color="#0b0f17", width=2)), jitter=0.5)
         fig_t.update_layout(xaxis_title=None, yaxis_title=None)
-        st.plotly_chart(rapikan(fig_t, 460), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_t, 460), width="stretch", config=KONFIG_PLOTLY)
     with kanan:
         fig_a = go.Figure()
         fig_a.add_trace(go.Scatter(x=tl["tahun"], y=tl["aktif"], name="Lembaga aktif", mode="lines+markers",
@@ -336,7 +336,7 @@ with tab_waktu:
         fig_a.add_trace(go.Bar(x=tl["tahun"], y=tl["baru"], name="Mulai tahun itu", marker_color="#3987e5",
                                marker_cornerradius=4, hovertemplate="%{x}: %{y} lembaga baru<extra></extra>"))
         fig_a.update_layout(title="Lembaga aktif per tahun", hovermode="x unified", barmode="overlay")
-        st.plotly_chart(rapikan(fig_a, 460), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_a, 460), width="stretch", config=KONFIG_PLOTLY)
 
     # Peta animasi: negara yang punya lembaga aktif di setiap tahun
     st.subheader("▶️ Penyebaran dari tahun ke tahun")
@@ -348,7 +348,7 @@ with tab_waktu:
                               color_continuous_scale=SKALA_ORANYE,
                               labels={"jumlah": "Lembaga aktif"})
         fig_m.update_traces(marker_line_color="#0b0f17", marker_line_width=0.6)
-        st.plotly_chart(gaya_peta(fig_m, 520), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(gaya_peta(fig_m, 520), width="stretch", config=KONFIG_PLOTLY)
         st.caption("Tekan ▶ untuk memutar. Lembaga yang kontraknya berakhir (misalnya NYPD 2017, Europol 2021) hilang dari peta pada tahun berikutnya.")
 
     st.markdown(
@@ -382,7 +382,7 @@ with tab_kon:
         fig_j.update_traces(marker_cornerradius=4, textposition="outside",
                             hovertemplate="%{y}: %{x} kontroversi<br>rata-rata dampak %{marker.color:.1f}<extra></extra>")
         fig_j.update_layout(yaxis_title=None, xaxis_title=None, coloraxis_colorbar=dict(title="Dampak", thickness=10))
-        st.plotly_chart(rapikan(fig_j, 440), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_j, 440), width="stretch", config=KONFIG_PLOTLY)
     with kanan:
         per_tahun = analisis.kontroversi_per_tahun(kon)
         fig_y = px.bar(per_tahun, x="tahun", y="jumlah", color="jenis", title="Kontroversi per tahun",
@@ -392,7 +392,7 @@ with tab_kon:
         fig_y = rapikan(fig_y, 440)
         fig_y.update_layout(xaxis_title=None, yaxis_title=None, xaxis=dict(dtick=2),
                             legend=dict(orientation="h", yanchor="top", y=-0.12, x=0), margin=dict(t=50, b=10))
-        st.plotly_chart(fig_y, use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(fig_y, width="stretch", config=KONFIG_PLOTLY)
 
     hasil = analisis.ringkas_kontroversi(kon, "hasil")
     st.markdown("**Bagaimana akhirnya?** " + " · ".join(f"{h['hasil']}: **{h['jumlah']}**" for _, h in hasil.iterrows()))
@@ -442,7 +442,7 @@ with tab_uang:
         fig_s.update_traces(marker_line_color="#0b0f17", marker_line_width=2,
                             hovertemplate="%{x} · %{fullData.name}: $%{y:,.0f} juta<extra></extra>")
         fig_s.update_layout(xaxis_title=None, yaxis_title=None)
-        st.plotly_chart(rapikan(fig_s, 420), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_s, 420), width="stretch", config=KONFIG_PLOTLY)
     with kanan:
         wil_long = wil.melt(id_vars="tahun", value_vars=["Amerika Serikat (%)", "Inggris (%)", "Negara lain (%)"],
                             var_name="wilayah", value_name="persen")
@@ -451,7 +451,7 @@ with tab_uang:
                         color_discrete_map={"Amerika Serikat": "#3987e5", "Inggris": WARNA_UTAMA, "Negara lain": "#199e70"})
         fig_w.update_traces(line=dict(width=2), hovertemplate="%{x} · %{fullData.name}: %{y:.1f}%<extra></extra>")
         fig_w.update_layout(xaxis_title=None, yaxis_title=None, yaxis=dict(range=[0, 100]), hovermode="x unified")
-        st.plotly_chart(rapikan(fig_w, 420), use_container_width=True, config=KONFIG_PLOTLY)
+        st.plotly_chart(rapikan(fig_w, 420), width="stretch", config=KONFIG_PLOTLY)
 
     st.markdown(
         f"**Bacaannya:** Inggris konsisten menyumbang 10–16% pendapatan, terbesar kedua setelah Amerika Serikat, "
@@ -485,17 +485,17 @@ with tab_data:
         "lembaga": "Lembaga", "negara": "Negara", "sektor": "Sektor", "produk": "Produk",
         "tahun_mulai": "Mulai", "tahun_akhir": "Akhir", "status": "Status", "nilai_usd_juta": "Nilai (juta USD)",
         "kepastian": "Kepastian", "ringkasan": "Ringkasan", "sumber_url": "Sumber"})
-    st.dataframe(tabel, hide_index=True, use_container_width=True, column_config=KONFIG_TABEL, height=420)
+    st.dataframe(tabel, hide_index=True, width="stretch", column_config=KONFIG_TABEL, height=420)
     st.download_button("⬇️ Download pengguna_palantir.csv", df_semua.drop(columns=["masih_berjalan"]).to_csv(index=False),
                        "pengguna_palantir.csv", "text/csv")
 
     st.subheader("Kontroversi")
-    st.dataframe(kon_semua.rename(columns={"sumber_url": "Sumber"}), hide_index=True, use_container_width=True,
+    st.dataframe(kon_semua.rename(columns={"sumber_url": "Sumber"}), hide_index=True, width="stretch",
                  column_config=KONFIG_TABEL, height=320)
     st.download_button("⬇️ Download kontroversi.csv", kon_semua.to_csv(index=False), "kontroversi.csv", "text/csv")
 
     st.subheader("Pendapatan Palantir (10-K)")
-    st.dataframe(pend.rename(columns={"sumber_url": "Sumber"}), hide_index=True, use_container_width=True,
+    st.dataframe(pend.rename(columns={"sumber_url": "Sumber"}), hide_index=True, width="stretch",
                  column_config=KONFIG_TABEL, height=260)
 
     st.subheader("Metodologi & keterbatasan")
