@@ -266,3 +266,24 @@ def produk_per_sektor(df: pd.DataFrame) -> pd.DataFrame:
     hasil = hasil.assign(_total=total).sort_values(["_total", "produk", "lembaga", "sektor"],
                                                    ascending=[False, True, False, True], kind="mergesort")
     return hasil[kolom].reset_index(drop=True)
+
+
+def pertumbuhan_tahunan(pend: pd.DataFrame, jenis: str = "segmen") -> pd.DataFrame:
+    """Pertumbuhan pendapatan tiap kategori dibanding tahun sebelumnya (persen), dalam bentuk panjang.
+
+    Hanya tahun yang tepat berurutan yang dibandingkan; kategori yang tahun lalunya 0 atau kosong tidak
+    punya angka pertumbuhan (NaN), bukan tak hingga.
+    """
+    kolom = ["tahun", "kategori", "nilai_juta_usd", "tumbuh_persen"]
+    d = pend[pend["jenis"] == jenis]
+    if d.empty:
+        return pd.DataFrame(columns=kolom)
+    if jenis == "wilayah":
+        d = d.assign(kategori=d["kategori"].replace({"Prancis": "Negara lain"}))
+    p = d.pivot_table(index="tahun", columns="kategori", values="nilai_juta_usd", aggfunc="sum")
+    p = p.reindex(range(int(p.index.min()), int(p.index.max()) + 1))
+    lalu = p.shift(1)
+    tumbuh = (p / lalu.where(lalu > 0) - 1) * 100
+    panjang = p.rename_axis("tahun").reset_index().melt("tahun", var_name="kategori", value_name="nilai_juta_usd")
+    panjang["tumbuh_persen"] = tumbuh.rename_axis("tahun").reset_index().melt("tahun", var_name="k", value_name="t")["t"].values
+    return panjang.dropna(subset=["nilai_juta_usd"]).reset_index(drop=True)[kolom]
