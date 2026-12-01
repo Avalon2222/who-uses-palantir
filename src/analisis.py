@@ -287,3 +287,14 @@ def pertumbuhan_tahunan(pend: pd.DataFrame, jenis: str = "segmen") -> pd.DataFra
     panjang = p.rename_axis("tahun").reset_index().melt("tahun", var_name="kategori", value_name="nilai_juta_usd")
     panjang["tumbuh_persen"] = tumbuh.rename_axis("tahun").reset_index().melt("tahun", var_name="k", value_name="t")["t"].values
     return panjang.dropna(subset=["nilai_juta_usd"]).reset_index(drop=True)[kolom]
+
+
+def sektor_per_kawasan(df: pd.DataFrame) -> pd.DataFrame:
+    """Tabel silang kawasan x sektor (jumlah lembaga). Baris dan kolom diurutkan dari total terbesar,
+    seri menurut abjad, supaya pola "Eropa = kesehatan & polisi, Amerika = militer" langsung terlihat."""
+    if df.empty:
+        return pd.DataFrame()
+    t = pd.crosstab(df["kawasan"].fillna("Lainnya"), df["sektor"].fillna("Tidak diketahui"))
+    baris = sorted(t.index, key=lambda k: (-t.loc[k].sum(), k))
+    kolom = sorted(t.columns, key=lambda k: (-t[k].sum(), k))
+    return t.loc[baris, kolom].rename_axis(index="kawasan", columns="sektor")

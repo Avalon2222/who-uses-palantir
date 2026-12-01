@@ -235,6 +235,14 @@ with tab_peta:
         fig_k.update_layout(yaxis_title=None, xaxis_title=None)
         st.plotly_chart(rapikan(fig_k, 300), width="stretch", config=KONFIG_PLOTLY)
 
+    silang = analisis.sektor_per_kawasan(df)
+    if not silang.empty:
+        fig_x = px.imshow(silang, text_auto=True, aspect="auto", color_continuous_scale=SKALA_ORANYE,
+                          title="Sektor pengguna di tiap kawasan (jumlah lembaga)", labels=dict(color="Lembaga", x="", y=""))
+        fig_x.update_traces(hovertemplate="%{y} · %{x}: %{z} lembaga<extra></extra>", xgap=2, ygap=2)
+        fig_x.update_layout(coloraxis_showscale=False)
+        st.plotly_chart(rapikan(fig_x, 80 + 44 * len(silang)), width="stretch", config=KONFIG_PLOTLY)
+
     if mode_belajar:
         with st.expander("🎓 Membuat peta dua lapis dengan Plotly"):
             st.markdown(
