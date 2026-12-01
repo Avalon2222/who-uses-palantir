@@ -379,3 +379,21 @@ def test_produk_per_sektor_satukan_ejaan_dan_urut_terbanyak():
     assert p.loc[p["produk"] == "Gotham", "lembaga"].tolist() == [2]      # "gotham" ikut dihitung
     assert p.loc[0, "sektor"] == "Kesehatan"                               # seri 1-1, sektor diurut abjad
     assert analisis.produk_per_sektor(df.iloc[3:]).empty
+
+
+def test_pertumbuhan_tahunan_per_segmen_dan_prancis_digabung():
+    pend = pd.DataFrame({
+        "tahun": [2020, 2020, 2021, 2021, 2020, 2020, 2021],
+        "jenis": ["segmen", "segmen", "segmen", "segmen", "wilayah", "wilayah", "wilayah"],
+        "kategori": ["Komersial", "Pemerintah", "Komersial", "Pemerintah", "Negara lain", "Prancis", "Negara lain"],
+        "nilai_juta_usd": [100.0, 0.0, 150.0, 50.0, 30.0, 10.0, 60.0],
+    })
+    s = analisis.pertumbuhan_tahunan(pend, "segmen")
+    kom = s[s["kategori"] == "Komersial"]
+    assert kom["tumbuh_persen"].isna().tolist() == [True, False]
+    assert kom["tumbuh_persen"].iloc[1] == pytest.approx(50.0)
+    assert np.isnan(s.loc[(s["kategori"] == "Pemerintah") & (s["tahun"] == 2021), "tumbuh_persen"].item())   # dari 0
+    w = analisis.pertumbuhan_tahunan(pend, "wilayah")
+    assert w["kategori"].unique().tolist() == ["Negara lain"]
+    assert w["tumbuh_persen"].iloc[1] == pytest.approx(50.0)        # 30 + 10 (Prancis) -> 60
+    assert analisis.pertumbuhan_tahunan(pend, "produk").empty

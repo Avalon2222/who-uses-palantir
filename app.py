@@ -480,6 +480,17 @@ with tab_uang:
         fig_w.update_layout(xaxis_title=None, yaxis_title=None, yaxis=dict(range=[0, 100]), hovermode="x unified")
         st.plotly_chart(rapikan(fig_w, 420), width="stretch", config=KONFIG_PLOTLY)
 
+    tumbuh = analisis.pertumbuhan_tahunan(pend, "segmen").dropna(subset=["tumbuh_persen"])
+    if not tumbuh.empty:
+        fig_g = px.line(tumbuh, x="tahun", y="tumbuh_persen", color="kategori", markers=True,
+                        title="Pertumbuhan pendapatan dibanding tahun sebelumnya (%)",
+                        color_discrete_map={"Pemerintah": WARNA_UTAMA, "Komersial": "#3987e5"})
+        fig_g.update_traces(hovertemplate="%{x} · %{fullData.name}: %{y:+.0f}%<extra></extra>")
+        fig_g.add_hline(y=0, line_dash="dot", line_color="#6b7280")
+        fig_g.update_layout(xaxis_title=None, yaxis_title=None, yaxis_ticksuffix="%", legend_title=None,
+                            xaxis=dict(dtick=1))
+        st.plotly_chart(rapikan(fig_g, 340), width="stretch", config=KONFIG_PLOTLY)
+
     st.markdown(
         f"**Bacaannya:** Inggris konsisten menyumbang 10–16% pendapatan, terbesar kedua setelah Amerika Serikat, "
         f"cocok dengan banyaknya kontrak Inggris di peta (NHS, MoD, polisi). Sebaliknya, porsi negara lain menyusut dari "
