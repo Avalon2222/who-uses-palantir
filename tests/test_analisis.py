@@ -397,3 +397,16 @@ def test_pertumbuhan_tahunan_per_segmen_dan_prancis_digabung():
     assert w["kategori"].unique().tolist() == ["Negara lain"]
     assert w["tumbuh_persen"].iloc[1] == pytest.approx(50.0)        # 30 + 10 (Prancis) -> 60
     assert analisis.pertumbuhan_tahunan(pend, "produk").empty
+
+
+def test_sektor_per_kawasan_urut_total_lalu_abjad():
+    df = pd.DataFrame({
+        "kawasan": ["Eropa", "Eropa", "Eropa", "Amerika Utara", "Asia-Pasifik", None],
+        "sektor": ["Kesehatan", "Kepolisian", "Kesehatan", "Militer & pertahanan", "Militer & pertahanan", "Korporasi"],
+    })
+    t = analisis.sektor_per_kawasan(df)
+    assert list(t.index) == ["Eropa", "Amerika Utara", "Asia-Pasifik", "Lainnya"]
+    assert list(t.columns) == ["Kesehatan", "Militer & pertahanan", "Kepolisian", "Korporasi"]
+    assert t.loc["Eropa", "Kesehatan"] == 2 and t.loc["Lainnya", "Korporasi"] == 1
+    assert t.to_numpy().sum() == len(df)
+    assert analisis.sektor_per_kawasan(df.iloc[0:0]).empty
