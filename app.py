@@ -278,6 +278,18 @@ with tab_siapa:
         fig_st.update_layout(yaxis_title=None, xaxis_title="Jumlah lembaga")
         st.plotly_chart(rapikan(fig_st, 560), width="stretch", config=KONFIG_PLOTLY)
 
+    produk = analisis.produk_per_sektor(df)
+    if not produk.empty:
+        urut_produk = list(dict.fromkeys(produk["produk"]))[::-1]
+        fig_pr = px.bar(produk, y="produk", x="lembaga", color="sektor", orientation="h",
+                        color_discrete_map=WARNA_SEKTOR, category_orders={"produk": urut_produk},
+                        title="Produk Palantir yang paling banyak dipakai, menurut sektor")
+        fig_pr.update_traces(marker_line_color="#0b0f17", marker_line_width=2,
+                             hovertemplate="%{y} · %{fullData.name}: %{x} lembaga<extra></extra>")
+        fig_pr.update_layout(yaxis_title=None, xaxis_title="Jumlah lembaga")
+        st.plotly_chart(rapikan(fig_pr, 120 + 32 * len(urut_produk)), width="stretch", config=KONFIG_PLOTLY)
+        st.caption("Satu lembaga bisa memakai beberapa produk sekaligus, jadi totalnya lebih besar dari jumlah lembaga.")
+
     st.subheader("🔎 Telusuri satu lembaga")
     c1, c2 = st.columns([1, 2])
     cari = c1.text_input("Cari nama lembaga, negara, atau produk", placeholder="contoh: NHS, ICE, Gotham, polisi")

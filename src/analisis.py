@@ -238,3 +238,31 @@ def rekap(df: pd.DataFrame, kon: pd.DataFrame) -> dict:
         "mundur": int(df["status"].isin(STATUS_MUNDUR).sum()),
         "pemerintah": int((df["sektor"] != "Korporasi").sum()),
     }
+
+
+def produk_per_sektor(df: pd.DataFrame) -> pd.DataFrame:
+    """Berapa lembaga yang memakai tiap produk Palantir (Gotham, Foundry, AIP, ...), dipecah per sektor.
+
+    Satu lembaga bisa memakai beberapa produk, jadi dihitung sekali untuk tiap produknya. Ejaan produk
+    disatukan tanpa peduli huruf besar-kecil; nama yang ditampilkan memakai ejaan yang paling sering muncul.
+    """
+    kolom = ["produk", "sektor", "lembaga"]
+    baris = []
+    ejaan: dict[str, list[str]] = {}
+    for _, r in df.iterrows():
+        teks = r.get("produk")
+        teks = str(teks) if pd.notna(teks) else ""
+        for p in sorted({p.strip() for p in teks.split(",") if p.strip()}):
+            kunci = p.lower()
+            ejaan.setdefault(kunci, []).append(p)
+            baris.append({"kunci": kunci, "sektor": r["sektor"]})
+    if not baris:
+        return pd.DataFrame(columns=kolom)
+    # Ejaan terbanyak; seri dipilih menurut urutan abjad supaya hasilnya stabil.
+    nama = {k: sorted(set(v), key=lambda e: (-v.count(e), e))[0] for k, v in ejaan.items()}
+    hasil = pd.DataFrame(baris).groupby(["kunci", "sektor"]).size().reset_index(name="lembaga")
+    hasil["produk"] = hasil["kunci"].map(nama)
+    total = hasil.groupby("produk")["lembaga"].transform("sum")
+    hasil = hasil.assign(_total=total).sort_values(["_total", "produk", "lembaga", "sektor"],
+                                                   ascending=[False, True, False, True], kind="mergesort")
+    return hasil[kolom].reset_index(drop=True)

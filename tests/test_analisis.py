@@ -367,3 +367,15 @@ def test_durasi_hubungan_pakai_tahun_kini_untuk_yang_berjalan():
     assert hasil["lama_tahun"].tolist() == [16, 12, 9]
     semua = analisis.durasi_hubungan(contoh(), 2026, n=None).set_index("lembaga")
     assert semua.loc["NHS", "lama_tahun"] == 3      # berakhir 2023
+
+
+def test_produk_per_sektor_satukan_ejaan_dan_urut_terbanyak():
+    df = pd.DataFrame({
+        "sektor": ["Militer", "Militer", "Kesehatan", "Kepolisian"],
+        "produk": ["Gotham, AIP", "gotham", "Foundry, AIP", None],
+    })
+    p = analisis.produk_per_sektor(df)
+    assert p["produk"].tolist() == ["AIP", "AIP", "Gotham", "Foundry"]
+    assert p.loc[p["produk"] == "Gotham", "lembaga"].tolist() == [2]      # "gotham" ikut dihitung
+    assert p.loc[0, "sektor"] == "Kesehatan"                               # seri 1-1, sektor diurut abjad
+    assert analisis.produk_per_sektor(df.iloc[3:]).empty
