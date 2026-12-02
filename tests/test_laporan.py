@@ -71,3 +71,15 @@ def test_laporan_markdown_lengkap():
 
 def test_laporan_markdown_kosong():
     assert "Tidak ada lembaga" in laporan.laporan_markdown(contoh().iloc[0:0], _kon())
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    teks = laporan.teks_bagikan(contoh(), _kon())
+    assert teks.startswith("Who Uses Palantir: 5 lembaga di 3 negara memakai Palantir, terbanyak sektor Imigrasi & perbatasan (1).")
+    assert "4 kontroversi tercatat." in teks and teks.endswith("#Palantir #surveillance") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(contoh(), _kon(), batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong():
+    assert "tidak ada lembaga" in laporan.teks_bagikan(contoh().iloc[0:0], _kon())

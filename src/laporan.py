@@ -86,3 +86,19 @@ def laporan_markdown(df: pd.DataFrame, kon: pd.DataFrame, n_teratas: int = 5) ->
         baris += [f"| {int(k.tahun)} | {k.judul} | {k.negara} | {k.hasil} |" for k in terbaru.itertuples()]
     baris += ["", "_Sumber: dokumen resmi dan liputan media (tautan per baris); diolah di Who Uses Palantir._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, kon: pd.DataFrame, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    if df.empty:
+        return "Who Uses Palantir: tidak ada lembaga yang cocok dengan filter saat ini."
+    r = analisis.rekap(df, kon)
+    sektor = df["sektor"].value_counts()
+    sektor = sektor.reindex(sorted(sektor.index, key=lambda k: (-sektor[k], k)))
+    teks = (
+        f"Who Uses Palantir: {r['lembaga']} lembaga di {r['negara']} negara memakai Palantir, terbanyak sektor {sektor.index[0]} "
+        f"({sektor.iloc[0]}). {r['mundur']} di antaranya mundur atau meninjau ulang; {r['kontroversi']} kontroversi tercatat. #Palantir #surveillance"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
