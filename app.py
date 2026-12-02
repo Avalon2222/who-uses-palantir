@@ -539,6 +539,9 @@ with tab_data:
     st.dataframe(kon_semua.rename(columns={"sumber_url": "Sumber"}), hide_index=True, width="stretch",
                  column_config=KONFIG_TABEL, height=320)
     st.download_button("⬇️ Download kontroversi.csv", kon_semua.to_csv(index=False), "kontroversi.csv", "text/csv")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(df, kon).encode("utf-8"),
+                       "laporan_pengguna_palantir.md", "text/markdown",
+                       help="Angka utama, negara dan sektor dengan lembaga terbanyak, serta kontroversi terbaru sesuai filter dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: ID ganda, tahun tidak konsisten, nilai tanpa mata uang, kepastian di luar daftar, "
                    "rujukan kontroversi yang tidak ada. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

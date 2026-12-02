@@ -58,3 +58,31 @@ def cek_kualitas(df: pd.DataFrame, kon: pd.DataFrame) -> pd.DataFrame:
             catat("Kontroversi tanpa URL sumber", tanpa_sumber, tanpa_sumber > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, kon: pd.DataFrame, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, negara dengan lembaga terbanyak, sektor, dan kontroversi terbaru."""
+    baris = ["# Who Uses Palantir: peta pengguna Palantir", ""]
+    if df.empty:
+        baris.append("_Tidak ada lembaga yang cocok dengan filter._")
+        return "\n".join(baris)
+    r = analisis.rekap(df, kon)
+    baris += [
+        f"- Lembaga pengguna: **{r['lembaga']}** di **{r['negara']}** negara (+ {r['organisasi_internasional']} organisasi internasional)",
+        f"- Lembaga pemerintah/publik: **{r['pemerintah']}**; yang mundur atau meninjau ulang: **{r['mundur']}**",
+        f"- Nilai kontrak publik yang diketahui: **US$ {r['nilai_publik_usd_juta']:,.0f} juta**",
+        f"- Kontroversi terkait: **{r['kontroversi']}**",
+    ]
+    negara = analisis.ringkas_per_negara(df).sort_values(["jumlah", "negara"], ascending=[False, True], kind="mergesort").head(n_teratas)
+    baris += ["", "## Negara dengan lembaga terbanyak", "", "| Negara | Lembaga | Sektor | Kontroversi |", "|---|---|---|---|"]
+    baris += [f"| {n.negara} | {int(n.jumlah)} | {n.sektor} | {int(n.kontroversi)} |" for n in negara.itertuples()]
+    sektor = df["sektor"].value_counts()
+    sektor = sektor.reindex(sorted(sektor.index, key=lambda k: (-sektor[k], k)))
+    baris += ["", "## Per sektor", "", "| Sektor | Lembaga |", "|---|---|"]
+    baris += [f"| {nama} | {v} |" for nama, v in sektor.items()]
+    if not kon.empty:
+        terbaru = kon.sort_values(["tahun", "judul"], ascending=[False, True], kind="mergesort").head(n_teratas)
+        baris += ["", "## Kontroversi terbaru", "", "| Tahun | Kontroversi | Negara | Hasil |", "|---|---|---|---|"]
+        baris += [f"| {int(k.tahun)} | {k.judul} | {k.negara} | {k.hasil} |" for k in terbaru.itertuples()]
+    baris += ["", "_Sumber: dokumen resmi dan liputan media (tautan per baris); diolah di Who Uses Palantir._"]
+    return "\n".join(baris)
