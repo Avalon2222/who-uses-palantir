@@ -542,6 +542,9 @@ with tab_data:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(df, kon).encode("utf-8"),
                        "laporan_pengguna_palantir.md", "text/markdown",
                        help="Angka utama, negara dan sektor dengan lembaga terbanyak, serta kontroversi terbaru sesuai filter dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(df, kon), language=None)
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: ID ganda, tahun tidak konsisten, nilai tanpa mata uang, kepastian di luar daftar, "
                    "rujukan kontroversi yang tidak ada. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
