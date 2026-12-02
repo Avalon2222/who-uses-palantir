@@ -58,3 +58,16 @@ def test_cek_kualitas_kosong():
     hasil = _idx(laporan.cek_kualitas(contoh().iloc[0:0], _kon().iloc[0:0]))
     assert list(hasil.index) == ["Lembaga pengguna", "Kontroversi"]
     assert hasil.loc["Lembaga pengguna", "status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap():
+    teks = laporan.laporan_markdown(contoh(), _kon())
+    assert teks.startswith("# Who Uses Palantir: peta pengguna Palantir")
+    assert "Lembaga pengguna: **5** di **3** negara (+ 1 organisasi internasional)" in teks
+    assert "Kontroversi terkait: **4**" in teks
+    assert "| Amerika Serikat | 2 | Imigrasi & perbatasan, Militer & pertahanan |" in teks
+    assert "## Per sektor" in teks and "| 2023 | Audit Hessen | Jerman | Pembatasan |" in teks
+
+
+def test_laporan_markdown_kosong():
+    assert "Tidak ada lembaga" in laporan.laporan_markdown(contoh().iloc[0:0], _kon())
