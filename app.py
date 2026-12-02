@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, muat_data
+from src import analisis, laporan, muat_data
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -539,6 +539,10 @@ with tab_data:
     st.dataframe(kon_semua.rename(columns={"sumber_url": "Sumber"}), hide_index=True, width="stretch",
                  column_config=KONFIG_TABEL, height=320)
     st.download_button("⬇️ Download kontroversi.csv", kon_semua.to_csv(index=False), "kontroversi.csv", "text/csv")
+    with st.expander("🩺 Cek kualitas data"):
+        st.caption("Pemeriksaan otomatis: ID ganda, tahun tidak konsisten, nilai tanpa mata uang, kepastian di luar daftar, "
+                   "rujukan kontroversi yang tidak ada. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(df_semua, kon_semua), width="stretch", hide_index=True)
 
     st.subheader("Pendapatan Palantir (10-K)")
     st.dataframe(pend.rename(columns={"sumber_url": "Sumber"}), hide_index=True, width="stretch",
