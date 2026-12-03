@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, glosarium, laporan, muat_data
+from src import analisis, glosarium, laporan, muat_data, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -115,19 +115,30 @@ df_semua, kon_semua, pend = muat_semua()
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🔮 Who Uses Palantir")
     st.caption("Peta lembaga yang memakai Palantir di seluruh dunia, lengkap dengan kontroversi dan sumbernya.")
 
     st.subheader("Filter")
-    sektor_pilih = st.multiselect("Sektor", muat_data.SEKTOR, default=muat_data.SEKTOR)
-    status_pilih = st.multiselect("Status", muat_data.STATUS, default=muat_data.STATUS,
+    sektor_pilih = st.multiselect("Sektor", muat_data.SEKTOR,
+                                 default=tautan.baca_daftar(params_url, "sektor", muat_data.SEKTOR, muat_data.SEKTOR))
+    status_pilih = st.multiselect("Status", muat_data.STATUS,
+                                 default=tautan.baca_daftar(params_url, "status", muat_data.STATUS, muat_data.STATUS),
                                   help="Ditinjau ulang = kontrak masih berjalan tetapi sedang dievaluasi atau dijadwalkan diganti.")
-    kepastian_pilih = st.multiselect("Kepastian sumber", muat_data.KEPASTIAN, default=muat_data.KEPASTIAN,
+    kepastian_pilih = st.multiselect("Kepastian sumber", muat_data.KEPASTIAN,
+                                    default=tautan.baca_daftar(params_url, "kepastian", muat_data.KEPASTIAN, muat_data.KEPASTIAN),
                                      help="Resmi = diumumkan pemerintah/Palantir atau ada dokumen pengadaan. "
                                           "Laporan media = berasal dari investigasi jurnalis.")
     th_min, th_maks = int(df_semua["tahun_mulai"].min()), int(df_semua["tahun_mulai"].max())
-    rentang = st.slider("Tahun mulai", th_min, th_maks, (th_min, th_maks))
-    warnai = st.radio("Warnai titik di peta menurut", ["Sektor", "Status"], horizontal=True)
+    rentang = st.slider("Tahun mulai", th_min, th_maks,
+                        tautan.baca_rentang(params_url, "tahun", th_min, th_maks, (th_min, th_maks)))
+    warnai = st.radio("Warnai titik di peta menurut", ["Sektor", "Status"], horizontal=True,
+                      index=["Sektor", "Status"].index(tautan.baca_pilihan(params_url, "warna", ["Sektor", "Status"], "Sektor")))
 
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di setiap bagian.")
     st.caption(f"Dataset: {len(df_semua)} lembaga, {len(kon_semua)} kontroversi, pendapatan 10-K "
