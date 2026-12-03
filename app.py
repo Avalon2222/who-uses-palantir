@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, laporan, muat_data
+from src import analisis, glosarium, laporan, muat_data
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -573,6 +573,15 @@ with tab_data:
 # 4g. HOW IT WORKS
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: Foundry", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.subheader("Dari berita dan dokumen ke peta")
     st.graphviz_chart("""
     digraph {
