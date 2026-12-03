@@ -140,6 +140,14 @@ with st.sidebar:
     warnai = st.radio("Warnai titik di peta menurut", ["Sektor", "Status"], horizontal=True,
                       index=["Sektor", "Status"].index(tautan.baca_pilihan(params_url, "warna", ["Sektor", "Status"], "Sektor")))
 
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"sektor": sektor_pilih, "status": status_pilih, "kepastian": kepastian_pilih, "tahun": rentang, "warna": warnai}
+    bawaan_url = {"sektor": muat_data.SEKTOR, "status": muat_data.STATUS, "kepastian": muat_data.KEPASTIAN,
+                  "tahun": (th_min, th_maks), "warna": "Sektor"}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di setiap bagian.")
     st.caption(f"Dataset: {len(df_semua)} lembaga, {len(kon_semua)} kontroversi, pendapatan 10-K "
                f"{int(pend['tahun'].min())}–{int(pend['tahun'].max())}. Kurasi terakhir: November 2026.")
