@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, laporan, muat_data, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -181,6 +181,16 @@ k3.metric("Nilai kontrak publik", format_usd(r["nilai_publik_usd_juta"]),
                "Plafon US Army $10 miliar mendominasi angka ini.")
 k4.metric("Kontroversi tercatat", r["kontroversi"])
 k5.metric("Sedang mundur", r["mundur"], help="Lembaga dengan status Ditinjau ulang atau Ditolak/diblokir.")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Pendapatan Palantir (10-K)", pend["tahun"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Pengguna Palantir", df_semua["tahun_mulai"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Kontroversi", kon_semua["tahun"], "tahunan", jenis="tahun"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_siapa, tab_waktu, tab_kon, tab_uang, tab_data, tab_cara = st.tabs([
     "🌍 World map", "🏛️ Who's who", "⏳ Timeline", "⚠️ Controversies",
@@ -592,6 +602,12 @@ with tab_data:
 # 4g. HOW IT WORKS
 # ----------------------------------------------------------------------------
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: Foundry", key="cari_istilah")
