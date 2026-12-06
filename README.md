@@ -43,6 +43,16 @@ sesudahnya?** Jawabannya tersebar di ratusan siaran pers, dokumen pengadaan, jaw
 jurnalis dalam enam bahasa. Proyek ini mengumpulkannya ke dalam satu dataset yang bisa diperiksa ulang, lalu
 memetakannya.
 
+## 🚀 Mulai dari sini
+
+**Lembaga mana saja di dunia yang memakai Palantir?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🌍 World map**: Lihat sebaran pelanggan Palantir, lalu warnai titiknya menurut sektor atau status.
+2. **🏛️ Who's who**: Cari satu lembaga untuk melihat produk yang dipakai beserta sumbernya.
+3. **⚠️ Controversies**: Baca kontroversi yang pernah muncul, urutkan dari yang terbaru atau yang paling berdampak.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
