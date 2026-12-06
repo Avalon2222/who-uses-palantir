@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -191,16 +191,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Kontroversi", kon_semua["tahun"], "tahunan", jenis="tahun"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_siapa, tab_waktu, tab_kon, tab_uang, tab_data, tab_cara = st.tabs([
-    "🌍 World map", "🏛️ Who's who", "⏳ Timeline", "⚠️ Controversies",
-    "💰 Follow the revenue", "📋 Data & sources", "🧭 How it works",
-])
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🌍 World map", "🏛️ Who's who", "⏳ Timeline", "⚠️ Controversies", "💰 Follow the revenue",
+             "📋 Data & sources", "🧭 How it works"]
+tab_peta, tab_siapa, tab_waktu, tab_kon, tab_uang, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # 4a. WORLD MAP
 # ----------------------------------------------------------------------------
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     df_negara = df[df["sektor"] != "Organisasi internasional"]
     per_negara = analisis.ringkas_per_negara(df_negara)
 
@@ -293,6 +303,7 @@ with tab_peta:
 # 4b. WHO'S WHO
 # ----------------------------------------------------------------------------
 with tab_siapa:
+    tampilkan_tip(LABEL_TAB[1])
     kiri, kanan = st.columns([1, 1])
     with kiri:
         # APA: sunburst sektor -> negara -> lembaga. MENGAPA: satu gambar memperlihatkan sektor mana yang
@@ -368,6 +379,7 @@ with tab_siapa:
 # 4c. TIMELINE
 # ----------------------------------------------------------------------------
 with tab_waktu:
+    tampilkan_tip(LABEL_TAB[2])
     tl = analisis.timeline_kumulatif(df)
     kiri, kanan = st.columns([3, 2])
     with kiri:
@@ -435,6 +447,7 @@ with tab_waktu:
 # 4d. CONTROVERSIES
 # ----------------------------------------------------------------------------
 with tab_kon:
+    tampilkan_tip(LABEL_TAB[3])
     st.markdown("Setiap kontroversi diberi skor **dampak**: 1 = kritik dan liputan media, 2 = investigasi besar "
                 "atau kampanye publik, 3 = berujung putusan pengadilan, kontrak dihentikan, atau diblokir.")
     kiri, kanan = st.columns(2)
@@ -482,6 +495,7 @@ with tab_kon:
 # 4e. FOLLOW THE REVENUE
 # ----------------------------------------------------------------------------
 with tab_uang:
+    tampilkan_tip(LABEL_TAB[4])
     st.markdown("Kontrak di peta hanya sebagian kecil yang kebetulan diumumkan. Gambaran utuhnya ada di "
                 "**laporan tahunan (10-K)** Palantir ke SEC: pendapatan per segmen dan per wilayah, diaudit.")
     seg = analisis.pangsa_pendapatan(pend, "segmen")
@@ -554,6 +568,7 @@ with tab_uang:
 # 4f. DATA & SOURCES
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[5])
     st.subheader("Lembaga pengguna")
     tabel = df[["lembaga", "negara", "sektor", "produk", "tahun_mulai", "tahun_akhir", "status",
                 "nilai_usd_juta", "kepastian", "ringkasan", "sumber_url"]].rename(columns={
@@ -602,6 +617,7 @@ with tab_data:
 # 4g. HOW IT WORKS
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[6])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
