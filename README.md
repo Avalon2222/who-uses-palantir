@@ -183,6 +183,19 @@ who-uses-palantir/
 - Riwayat perubahan per lembaga (kapan diperpanjang, kapan ditinjau), bukan hanya status terakhir.
 - Versi bahasa Inggris untuk ringkasan setiap lembaga.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Who Uses Palantir [Perangkat lunak]. GitHub. https://github.com/Avalon2222/who-uses-palantir. Aplikasi web: https://who-uses-palantir.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [SEC EDGAR: laporan 10-K Palantir Technologies Inc.](https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001321655&type=10-K), U.S. Securities and Exchange Commission. Lisensi: Domain publik
+- [Lembaga pengguna Palantir dan kontroversinya](https://github.com/Avalon2222/who-uses-palantir/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
+
 ## Lisensi
 
 Kode: MIT. Ringkasan dataset ditulis sendiri; fakta dan angka mengikuti sumber yang ditautkan di setiap baris.
