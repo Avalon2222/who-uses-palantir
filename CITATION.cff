@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Who Uses Palantir"
+abstract: "The seeing stone has customers. Peta dunia lembaga yang memakai Palantir: militer, intelijen, polisi, imigrasi, rumah sakit. Lengkap dengan kontroversi, sumber, dan pendapatan dari 10-K SEC. Python · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/who-uses-palantir"
+url: "https://who-uses-palantir.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "choropleth"
+  - "data-sovereignty"
+  - "data-visualization"
+  - "defense"
+  - "geospatial"
+  - "govtech"
+  - "intelligence"
+  - "open-data"
+references:
+  - type: data
+    title: "SEC EDGAR: laporan 10-K Palantir Technologies Inc."
+    authors:
+      - name: "U.S. Securities and Exchange Commission"
+    url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001321655&type=10-K"
+  - type: data
+    title: "Lembaga pengguna Palantir dan kontroversinya"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/who-uses-palantir/blob/main/data/SUMBER_DATA.md"
+    year: 2026
