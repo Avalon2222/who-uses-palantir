@@ -1,0 +1,65 @@
+{
+  "dibuat": "2026-12-09T13:15:28+07:00",
+  "berkas": {
+    "kontroversi.csv": {
+      "nama": "kontroversi.csv",
+      "ukuran": 9816,
+      "baris": 26,
+      "kolom": [
+        "id",
+        "judul",
+        "negara",
+        "tahun",
+        "jenis",
+        "hasil",
+        "dampak",
+        "ringkasan",
+        "sumber_nama",
+        "sumber_url"
+      ],
+      "sidik": "cf96109eebb5"
+    },
+    "pendapatan_palantir.csv": {
+      "nama": "pendapatan_palantir.csv",
+      "ukuran": 4736,
+      "baris": 37,
+      "kolom": [
+        "tahun",
+        "jenis",
+        "kategori",
+        "nilai_juta_usd",
+        "sumber_10k",
+        "sumber_url"
+      ],
+      "sidik": "a028ec204985"
+    },
+    "pengguna_palantir.csv": {
+      "nama": "pengguna_palantir.csv",
+      "ukuran": 21808,
+      "baris": 48,
+      "kolom": [
+        "id",
+        "negara",
+        "iso3",
+        "lembaga",
+        "sektor",
+        "produk",
+        "tahun_mulai",
+        "tahun_akhir",
+        "status",
+        "nilai_asli_juta",
+        "mata_uang",
+        "catatan_nilai",
+        "kota",
+        "lat",
+        "lon",
+        "ringkasan",
+        "kepastian",
+        "sumber_nama",
+        "sumber_url",
+        "kontroversi"
+      ],
+      "sidik": "80fede9bc894"
+    }
+  }
+}
