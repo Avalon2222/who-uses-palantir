@@ -281,6 +281,26 @@ Yang paling penting tetap sumber aslinya. Sebutkan juga:
 - [SEC EDGAR: laporan 10-K Palantir Technologies Inc.](https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001321655&type=10-K), U.S. Securities and Exchange Commission. Lisensi: Domain publik
 - [Lembaga pengguna Palantir dan kontroversinya](https://github.com/Avalon2222/who-uses-palantir/blob/main/data/SUMBER_DATA.md), Avalon2222. Lisensi: MIT
 
+## 🔢 Format angka ringkas
+
+Angka besar lebih enak dibaca dalam bentuk ringkas. Modul `src/angka_singkat.py` menyediakan helper kecil
+yang bisa dipakai di mana saja:
+
+| Fungsi | Contoh | Hasil |
+|---|---|---|
+| `singkat(nilai)` | `singkat(2_500_000)` | `2,5 jt` |
+| `ribuan(nilai, desimal)` | `ribuan(1234.5, 2)` | `1.234,50` |
+| `persen_dari(bagian, total)` | `persen_dari(25, 200)` | `12,5%` |
+| `format_tabel(df)` | semua kolom angka | teks siap tampil |
+
+Satuan yang dipakai: `rb` (ribu), `jt` (juta), `M` (miliar), `T` (triliun). Nilai kosong ditampilkan sebagai `–`.
+Coba langsung dari terminal:
+
+```bash
+python -m src.angka_singkat 1234567
+# 1,2 jt	1.234.567
+```
+
 ## Lisensi
 
 Kode: MIT. Ringkasan dataset ditulis sendiri; fakta dan angka mengikuti sumber yang ditautkan di setiap baris.
