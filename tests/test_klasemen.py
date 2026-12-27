@@ -203,3 +203,11 @@ def test_readme_menjelaskan_klasemen():
     assert f"`{kl.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
 
 
+def test_nilai_asli_beda_mata_uang_bukan_bawaan():
+    df = pd.DataFrame({"negara": ["AS", "Inggris", "AS"], "nilai_asli_juta": [10.0, 20.0, 5.0],
+                       "mata_uang": ["USD", "GBP", " usd"]})
+    assert kl.campur_mata_uang(df) and kl.bawaan(df) == ("negara", kl.BARIS, None)
+    satu = df[df["negara"] == "AS"].assign(negara=["AS", "Kanada"])
+    assert not kl.campur_mata_uang(satu) and kl.angka_bawaan(satu) == "nilai_asli_juta"
+    asli = kl.muat_berkas_kategori()["pengguna_palantir.csv"]
+    assert kl.bawaan(asli)[1:] == (kl.BARIS, None), "total nilai campuran mata uang tidak ada artinya"

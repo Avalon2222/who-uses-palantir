@@ -136,9 +136,20 @@ def kategori_bawaan(df: pd.DataFrame) -> str:
     return kategori[0]
 
 
+def campur_mata_uang(df: pd.DataFrame) -> bool:
+    """Apakah kolom ``mata_uang`` memuat lebih dari satu kode (``usd`` dan `` USD`` dihitung sama)."""
+    if "mata_uang" not in df.columns:
+        return False
+    kode = df["mata_uang"].dropna().astype(str).str.strip().str.upper()
+    return kode[kode != ""].nunique() > 1
+
+
 def angka_bawaan(df: pd.DataFrame) -> str | None:
-    """Kolom angka pertama yang masuk akal dijumlahkan (lihat ``_NAMA_DIJUMLAH``); ``None`` kalau tidak ada."""
-    return next((nama for nama in kolom_angka(df) if _NAMA_DIJUMLAH.search(nama)), None)
+    """Kolom angka pertama yang masuk akal dijumlahkan (lihat ``_NAMA_DIJUMLAH``); ``None`` kalau tidak ada. Kolom
+    ``..._asli...`` dilewati kalau tabelnya memuat beberapa mata uang, karena dolar dan euro tidak bisa dijumlahkan."""
+    campur = campur_mata_uang(df)
+    return next((nama for nama in kolom_angka(df)
+                 if _NAMA_DIJUMLAH.search(nama) and not (campur and "_asli" in nama)), None)
 
 
 def bawaan(df: pd.DataFrame) -> tuple[str, str, str | None]:
