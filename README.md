@@ -288,7 +288,8 @@ Di tab penjelasan ada ekspander **🏆 Klasemen**. Pilih satu berkas data, kolom
 provinsi), dan ukurannya: total, rata-rata, atau maksimum satu kolom angka, atau sekadar jumlah baris. Kategori lalu
 diurutkan dari yang terbesar (atau terkecil) dalam grafik batang dan tabel, lengkap dengan pangsanya terhadap total;
 kategori di luar daftar dilipat menjadi satu baris supaya totalnya tetap utuh.
-Bawaannya `negara` menurut total `nilai_asli_juta` pada `pengguna_palantir.csv`, sepuluh teratas.
+Bawaannya `negara` menurut jumlah baris pada `pengguna_palantir.csv`, sepuluh teratas; `nilai_asli_juta` memuat beberapa
+mata uang, jadi totalnya tidak dijadikan bawaan.
 
 Dari terminal:
 
