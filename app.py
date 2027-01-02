@@ -857,7 +857,7 @@ with tab_cara:
                 "Berkas data", ks_nama, key="konsentrasi_berkas",
                 index=ks_nama.index(konsentrasi.BERKAS_CONTOH) if konsentrasi.BERKAS_CONTOH in ks_nama else 0,
             )
-            ks_df = ks_tabel[ks_berkas]
+            ks_df = pilih_rincian(ks_berkas, ks_tabel[ks_berkas], "konsentrasi_rincian")
             ks_kategori_awal, ks_ukuran_awal, ks_angka_awal = konsentrasi.bawaan(ks_df)
             ks_opsi_kategori = klasemen.kolom_kategori(ks_df)
             ks_opsi_ukuran = [u for u in konsentrasi.UKURAN if u in klasemen.ukuran_tersedia(ks_df)]
@@ -898,7 +898,7 @@ with tab_cara:
                 "Berkas data", kl_nama, key="klasemen_berkas",
                 index=kl_nama.index(klasemen.BERKAS_CONTOH) if klasemen.BERKAS_CONTOH in kl_nama else 0,
             )
-            kl_df = kl_tabel[kl_berkas]
+            kl_df = pilih_rincian(kl_berkas, kl_tabel[kl_berkas], "klasemen_rincian")
             kl_kategori_awal, kl_ukuran_awal, kl_angka_awal = klasemen.bawaan(kl_df)
             kl_opsi_kategori = klasemen.kolom_kategori(kl_df)
             kl_opsi_ukuran = klasemen.ukuran_tersedia(kl_df)

@@ -345,3 +345,17 @@ def test_halaman_cetak_bawaan_lalu_tanpa_kolom(app):
     blok = next(e for e in app.expander if e.label == halaman_cetak.JUDUL)
     assert not blok.download_button and "minimal satu kolom" in blok.info[0].value
     app.multiselect(key="cetak_kolom").set_value(kolom).run()
+
+
+def test_klasemen_dan_konsentrasi_pendapatan_memakai_satu_rincian(app):
+    from src import klasemen, konsentrasi
+    isi = {"segmen": {"Komersial", "Pemerintah"}, "wilayah": {"Amerika Serikat", "Inggris", "Prancis", "Negara lain"}}
+    for modul, awalan in ((klasemen, "klasemen"), (konsentrasi, "konsentrasi")):
+        app.selectbox(key=f"{awalan}_berkas").select("pendapatan_palantir.csv").run()
+        for rincian, kategori in isi.items():
+            app.selectbox(key=f"{awalan}_rincian").select(rincian).run()
+            assert not app.exception
+            assert app.selectbox(key=f"{awalan}_kategori").options == ["kategori"], "jenis bukan lagi pilihan"
+            blok = next(e for e in app.expander if e.label == modul.JUDUL)
+            assert set(blok.dataframe[0].value["kategori"]) <= kategori, (awalan, rincian)
+        app.selectbox(key=f"{awalan}_berkas").select(modul.BERKAS_CONTOH).run()

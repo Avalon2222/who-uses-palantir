@@ -211,3 +211,12 @@ def test_nilai_asli_beda_mata_uang_bukan_bawaan():
     assert not kl.campur_mata_uang(satu) and kl.angka_bawaan(satu) == "nilai_asli_juta"
     asli = kl.muat_berkas_kategori()["pengguna_palantir.csv"]
     assert kl.bawaan(asli)[1:] == (kl.BARIS, None), "total nilai campuran mata uang tidak ada artinya"
+
+
+def test_pangsa_pendapatan_dihitung_dari_satu_rincian(capsys):
+    from src import klasemen as kl
+    k = kl.klasemen_berkas("pendapatan_palantir.csv", "kategori", kl.TOTAL, "nilai_juta_usd")
+    baris = {b["kategori"]: b["Pangsa"] for b in kl.tabel_klasemen(k)}
+    assert set(baris) == {"Komersial", "Pemerintah"}, "wilayah adalah pendapatan yang sama, bukan tambahan"
+    assert kl.main(["pendapatan_palantir.csv"]) == 0
+    assert "(jenis = segmen)" in capsys.readouterr().out
