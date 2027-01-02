@@ -330,7 +330,8 @@ rincian segmen supaya totalnya tidak dobel.
 Di tab penjelasan ada ekspander **📆 Bandingkan dua periode**. Pilih satu berkas data, kolom waktunya, dan satuan
 periode (tahun, bulan, minggu, hari, atau jam), lalu dua periode ditampilkan berdampingan: jumlah baris serta total
 dan rata-rata tiap kolom angka, dengan selisih dan persentase perubahannya. Bawaannya dua periode terakhir yang ada
-datanya, misalnya `2024` dan `2025` pada `pendapatan_palantir.csv`.
+datanya, misalnya `2024` dan `2025` pada `pendapatan_palantir.csv`. Berkas itu mencatat pendapatan yang sama per segmen
+dan per wilayah, jadi hanya satu rincian yang dihitung (bawaannya segmen).
 
 Dari terminal:
 

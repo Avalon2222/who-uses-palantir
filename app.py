@@ -91,6 +91,17 @@ def format_usd(juta: float | None) -> str:
     return f"${juta:,.1f} juta"
 
 
+def pilih_rincian(berkas: str, df: pd.DataFrame, key: str) -> pd.DataFrame:
+    """Untuk berkas yang mencatat angka yang sama dengan beberapa rincian, pilih satu supaya tidak terhitung ganda."""
+    if berkas not in dua_periode.KELOMPOK_BAWAAN:
+        return df
+    kolom, awal = dua_periode.KELOMPOK_BAWAAN[berkas]
+    opsi = dua_periode.nilai_kelompok(df, kolom)
+    nilai = st.selectbox(f"Rincian menurut {kolom}", opsi, index=opsi.index(awal), key=key,
+                         help="Angka yang sama dicatat dengan beberapa rincian, jadi hanya satu yang dihitung.")
+    return dua_periode.pilih_kelompok(df, kolom, nilai)
+
+
 KONFIG_PLOTLY = {"displayModeBar": False}
 KONFIG_TABEL = {
     "Sumber": st.column_config.LinkColumn("Sumber", display_text="buka ↗"),
@@ -981,7 +992,7 @@ with tab_cara:
                 "Berkas data", bp_nama, key="periode_berkas",
                 index=bp_nama.index(dua_periode.BERKAS_CONTOH) if dua_periode.BERKAS_CONTOH in bp_nama else 0,
             )
-            bp_df = bp_tabel[bp_berkas]
+            bp_df = pilih_rincian(bp_berkas, bp_tabel[bp_berkas], "periode_rincian")
             bp_jenis = dua_periode.kolom_waktu(bp_df)
             bp_kolom = st.selectbox("Kolom waktu", list(bp_jenis), key="periode_kolom")
             bp_waktu = dua_periode.ke_waktu(bp_df[bp_kolom], bp_jenis[bp_kolom])

@@ -128,7 +128,8 @@ def test_bandingkan_dua_periode_terakhir_dari_berkas_contoh(app):
     tabel = dua_periode.muat_berkas_waktu()
     assert app.selectbox(key="periode_berkas").options == list(tabel)
     assert app.selectbox(key="periode_berkas").value == dua_periode.BERKAS_CONTOH
-    df = tabel[dua_periode.BERKAS_CONTOH]
+    assert app.selectbox(key="periode_rincian").value == "segmen"
+    df, _ = dua_periode.kelompok_bawaan(dua_periode.BERKAS_CONTOH, tabel[dua_periode.BERKAS_CONTOH])
     jenis = dua_periode.kolom_waktu(df)
     kolom = app.selectbox(key="periode_kolom").value
     assert kolom == next(iter(jenis))

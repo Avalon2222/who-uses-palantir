@@ -35,6 +35,9 @@ PENGANTAR = (
 )
 TANPA_DATA = "Tidak ada berkas data dengan kolom waktu yang bisa dibandingkan."
 BERKAS_CONTOH = "pendapatan_palantir.csv"
+#: Kelompok awal untuk berkas yang barisnya saling tumpang tindih, supaya totalnya tidak terhitung ganda.
+#: Pendapatan yang sama tercatat dua kali, dirinci per segmen dan per wilayah.
+KELOMPOK_BAWAAN: dict[str, tuple[str, str]] = {"pendapatan_palantir.csv": ("jenis", "segmen")}
 SATUAN = ("tahun", "bulan", "minggu", "hari", "jam")
 BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 MIN_COCOK = 0.8
@@ -376,6 +379,31 @@ def muat_berkas_waktu(folder: Path = FOLDER_DATA) -> dict[str, pd.DataFrame]:
     return hasil
 
 
+def pilih_kelompok(df: pd.DataFrame, kolom: str, nilai: str) -> pd.DataFrame:
+    """Baris yang ``kolom``-nya persis ``nilai`` (spasi di tepi diabaikan). ``ValueError`` kalau tidak ada yang cocok."""
+    if kolom not in df.columns:
+        raise ValueError(f"kolom {kolom!r} tidak ada")
+    hasil = df[(df[kolom].astype("string").str.strip() == str(nilai).strip()).fillna(False).astype(bool)]
+    if hasil.empty:
+        raise ValueError(f"tidak ada baris dengan {kolom} = {nilai!r}")
+    return hasil
+
+
+def nilai_kelompok(df: pd.DataFrame, kolom: str) -> list[str]:
+    """Isi ``kolom`` yang bisa dipilih, yang barisnya paling banyak lebih dulu lalu menurut abjad."""
+    teks = df[kolom].astype("string").str.strip().dropna()
+    hitung = teks[teks != ""].value_counts()
+    return sorted((str(n) for n in hitung.index), key=lambda n: (-int(hitung[n]), n))
+
+
+def kelompok_bawaan(berkas: str, df: pd.DataFrame) -> tuple[pd.DataFrame, str]:
+    """Baris yang aman dijumlahkan beserta keterangannya, misalnya ``" (jenis = segmen)"``; berkas lain utuh dan ``""``."""
+    if berkas not in KELOMPOK_BAWAAN:
+        return df, ""
+    kolom, nilai = KELOMPOK_BAWAAN[berkas]
+    return pilih_kelompok(df, kolom, nilai), f" ({kolom} = {nilai})"
+
+
 def bandingkan_berkas(
     berkas: str = BERKAS_CONTOH,
     nama_waktu: str | None = None,
@@ -388,6 +416,7 @@ def bandingkan_berkas(
     tabel = muat_tabel(Path(folder) / berkas)
     if tabel is None:
         raise FileNotFoundError(f"berkas {berkas!r} tidak bisa dibaca sebagai tabel")
+    tabel, _ = kelompok_bawaan(berkas, tabel)
     jenis = kolom_waktu(tabel)
     if not jenis:
         raise ValueError(f"berkas {berkas!r} tidak punya kolom waktu")
@@ -405,10 +434,6 @@ def bandingkan_berkas(
     return a, b, bandingkan(tabel, nama_waktu, a, b)
 
 
-
-
-
-
 def main(argv: list[str] | None = None) -> int:
     """``python -m src.dua_periode [berkas [kolom [satuan [periode_a periode_b]]]]``: cetak tabel perbandingan."""
     arg = list(sys.argv[1:] if argv is None else argv)
@@ -423,7 +448,8 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, ValueError) as e:
         print(e, file=sys.stderr)
         return 1
-    print(f"{berkas}: {teks_ringkasan(baris, a.label, b.label)}")
+    kelompok = " ({} = {})".format(*KELOMPOK_BAWAAN[berkas]) if berkas in KELOMPOK_BAWAAN else ""
+    print(f"{berkas}{kelompok}: {teks_ringkasan(baris, a.label, b.label)}")
     print(pd.DataFrame(tabel_banding(baris, a.label, b.label)).to_string(index=False))
     return 0
 
