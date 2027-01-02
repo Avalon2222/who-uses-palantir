@@ -237,3 +237,22 @@ def test_readme_menjelaskan_pembanding_periode():
     assert f"## {dp.JUDUL}" in readme
     assert "python -m src.dua_periode" in readme and "`src/dua_periode.py`" in readme
     assert f"`{dp.BERKAS_CONTOH}`" in readme, "berkas contoh disebut di README"
+
+
+def test_pendapatan_tidak_terhitung_ganda(capsys):
+    from src import dua_periode as dp
+    semua = dp.muat_tabel(dp.FOLDER_DATA / "pendapatan_palantir.csv")
+    _, _, baris = dp.bandingkan_berkas("pendapatan_palantir.csv", "tahun", "tahun", "2024", "2025")
+    total = next(b for b in baris if b.metrik == "Total nilai_juta_usd")
+    for rincian in ("segmen", "wilayah"):
+        per_tahun = dp.pilih_kelompok(semua, "jenis", rincian).groupby("tahun")["nilai_juta_usd"].sum()
+        assert (total.a, total.b) == pytest.approx((per_tahun[2024], per_tahun[2025]), abs=1), rincian
+    assert dp.main(["pendapatan_palantir.csv"]) == 0
+    assert "(jenis = segmen)" in capsys.readouterr().out
+
+
+def test_kelompok_bawaan_membiarkan_berkas_lain_utuh():
+    from src import dua_periode as dp
+    df = pd.DataFrame({"jenis": ["segmen", "lain"]})
+    hasil, keterangan = dp.kelompok_bawaan("lain.csv", df)
+    assert hasil is df and keterangan == ""

@@ -22,9 +22,9 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from src.cuplikan import FOLDER_DATA
-from src.dua_periode import (
-    BERKAS_CONTOH, SATUAN, format_angka, format_persen, ke_waktu, kolom_angka, kolom_waktu, label_periode, muat_tabel,
-    persen_perubahan, satuan_bawaan,
+from src.dua_periode import (  # noqa: F401 - pilihan kelompok dipakai app.py lewat modul ini
+    BERKAS_CONTOH, KELOMPOK_BAWAAN, SATUAN, format_angka, format_persen, ke_waktu, kolom_angka, kolom_waktu,
+    label_periode, muat_tabel, nilai_kelompok, persen_perubahan, pilih_kelompok, satuan_bawaan,
 )
 from src.klasemen import _NAMA_DIJUMLAH, BARIS, RATA, TOTAL, angka_bawaan, label_ukuran
 
@@ -44,9 +44,6 @@ MAKS_PERIODE = 600
 #: Naik atau turun berturut-turut baru disebut di ringkasan kalau sepanjang ini.
 MIN_RUNTUN = 3
 SEMUA = "semua baris"
-#: Kelompok awal untuk berkas yang barisnya saling tumpang tindih, supaya totalnya tidak terhitung ganda.
-#: Pendapatan yang sama tercatat dua kali, dirinci per segmen dan per wilayah.
-KELOMPOK_BAWAAN: dict[str, tuple[str, str]] = {"pendapatan_palantir.csv": ("jenis", "segmen")}
 _FREQ = {"tahun": "Y", "bulan": "M", "minggu": "W-SUN", "hari": "D", "jam": "h"}
 
 
@@ -98,23 +95,6 @@ def bawaan(df: pd.DataFrame) -> tuple[str, str | None]:
         return TOTAL, total
     rata = next((nama for nama in kolom_angka(df) if not _NAMA_DIJUMLAH.search(nama)), None)
     return (RATA, rata) if rata else (BARIS, None)
-
-
-def pilih_kelompok(df: pd.DataFrame, kolom: str, nilai: str) -> pd.DataFrame:
-    """Baris yang ``kolom``-nya persis ``nilai`` (spasi di tepi diabaikan). ``ValueError`` kalau tidak ada yang cocok."""
-    if kolom not in df.columns:
-        raise ValueError(f"kolom {kolom!r} tidak ada")
-    hasil = df[(df[kolom].astype("string").str.strip() == str(nilai).strip()).fillna(False).astype(bool)]
-    if hasil.empty:
-        raise ValueError(f"tidak ada baris dengan {kolom} = {nilai!r}")
-    return hasil
-
-
-def nilai_kelompok(df: pd.DataFrame, kolom: str) -> list[str]:
-    """Isi ``kolom`` yang bisa dipilih, yang barisnya paling banyak lebih dulu lalu menurut abjad."""
-    teks = df[kolom].astype("string").str.strip().dropna()
-    hitung = teks[teks != ""].value_counts()
-    return sorted((str(n) for n in hitung.index), key=lambda n: (-int(hitung[n]), n))
 
 
 def susun(df: pd.DataFrame, waktu: str, satuan: str | None = None, ukuran: str = BARIS, angka: str | None = None,
