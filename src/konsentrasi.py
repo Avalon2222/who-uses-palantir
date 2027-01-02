@@ -25,7 +25,7 @@ import plotly.graph_objects as go
 
 from src import klasemen
 from src.cuplikan import FOLDER_DATA
-from src.dua_periode import format_angka, muat_tabel
+from src.dua_periode import format_angka, kelompok_bawaan, muat_tabel
 from src.klasemen import BARIS, BERKAS_CONTOH, TOTAL, format_pangsa, label_ukuran
 
 JUDUL = "⚖️ Konsentrasi"
@@ -203,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Gagal: berkas {berkas!r} tidak bisa dibaca sebagai tabel", file=sys.stderr)
         return 1
     try:
+        tabel, kelompok = kelompok_bawaan(berkas, tabel)
         kategori, ukuran, angka = bawaan(tabel)
         if arg.kategori:
             if arg.kategori not in tabel.columns:
@@ -212,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as e:
         print(f"Gagal: {e}", file=sys.stderr)
         return 1
-    print(f"{JUDUL} {berkas}")
+    print(f"{JUDUL} {berkas}{kelompok}")
     print(teks_ringkasan(hasil))
     print(pd.DataFrame(tabel_kunci(hasil)).to_string(index=False))
     return 0

@@ -25,7 +25,9 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from src.cuplikan import FOLDER_DATA, daftar_berkas
-from src.dua_periode import format_angka, kolom_angka, kolom_waktu, muat_tabel
+from src.dua_periode import (
+    KELOMPOK_BAWAAN, format_angka, kelompok_bawaan, kolom_angka, kolom_waktu, muat_tabel,
+)
 
 JUDUL = "🏆 Klasemen"
 PENGANTAR = (
@@ -294,6 +296,7 @@ def klasemen_berkas(berkas: str = BERKAS_CONTOH, kategori: str | None = None, uk
     tabel = muat_tabel(Path(folder) / berkas)
     if tabel is None:
         raise FileNotFoundError(f"berkas {berkas!r} tidak bisa dibaca sebagai tabel")
+    tabel, _ = kelompok_bawaan(berkas, tabel)
     k_awal, u_awal, a_awal = bawaan(tabel)
     kategori = kategori or k_awal
     ukuran = ukuran or (u_awal if angka is None else TOTAL)
@@ -319,7 +322,8 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, ValueError) as e:
         print(f"Gagal: {e}", file=sys.stderr)
         return 1
-    print(f"{JUDUL} {berkas}")
+    kelompok = " ({} = {})".format(*KELOMPOK_BAWAAN[berkas]) if berkas in KELOMPOK_BAWAAN else ""
+    print(f"{JUDUL} {berkas}{kelompok}")
     print(teks_ringkasan(k))
     for baris in tabel_klasemen(k):
         print("  " + " | ".join(f"{nama}: {nilai}" for nama, nilai in baris.items()))

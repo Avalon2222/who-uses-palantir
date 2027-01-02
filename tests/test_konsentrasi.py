@@ -140,3 +140,10 @@ def test_csv_memuat_semua_kategori(kontrak):
     df = pd.read_csv(io.StringIO(csv))
     assert list(df.columns) == ["instansi", "nilai", "pangsa", "kumulatif"]
     assert list(df["instansi"]) == ["A", "B", "C", "D"]
+
+
+def test_perintah_terminal_pendapatan_memakai_satu_rincian(capsys):
+    from src import konsentrasi
+    assert konsentrasi.main(["pendapatan_palantir.csv"]) == 0
+    teks = capsys.readouterr().out
+    assert "(jenis = segmen)" in teks and "Komersial" in teks and "wilayah" not in teks
